@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Personality Archetype Test</title>
+
+<style>
+body {
+  font-family: Arial;
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+  background: #121212;
+  color: #eee;
+}
+
+h1 { text-align: center; }
+
+.scale {
+  background: #1e1e1e;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.question {
+  margin-bottom: 12px;
+  padding: 10px;
+  background: #1a1a1a;
+  border-radius: 8px;
+}
+
+#progress {
+  height: 10px;
+  background: #333;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+#bar {
+  height: 10px;
+  background: limegreen;
+  width: 0%;
+  border-radius: 10px;
+}
+
+button {
+  padding: 12px;
+  margin: 10px 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+#result {
+  margin-top: 30px;
+  white-space: pre-line;
+  background: #1a1a1a;
+  padding: 20px;
+  border-radius: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Ultimate Personality Archetype Test</h1>
+
+<div class="scale">
+<b>Answer each question from 1–5:</b><br>
+1 = Strongly Disagree<br>
+2 = Disagree<br>
+3 = Neutral<br>
+4 = Agree<br>
+5 = Strongly Agree
+</div>
+
+<div id="progress"><div id="bar"></div></div>
+
+<form id="quiz"></form>
+
+<button onclick="calculate()">Reveal My Archetype</button>
+<button onclick="copyResult()">Copy Result</button>
+<button onclick="downloadImage()">Download Image</button>
+
+<div id="result"></div>
+
+<script>
+
+// FULL 100 QUESTIONS
+const questions = [
+"I enjoy taking big risks",
+"I stay calm in danger",
+"I prefer leading over following",
+"I enjoy physical challenges",
+"I trust instincts over plans",
+"I defend my honor",
+"I act quickly under pressure",
+"I survive well in tough conditions",
+"I test my limits",
+"I value boldness over safety",
+
+"I take charge in groups",
+"I enjoy authority",
+"I believe leaders should be obeyed",
+"I prefer making decisions",
+"I I give clear commands",
+"I value loyalty deeply",
+"I enforce rules strictly",
+"I think strategically",
+"I could rule effectively",
+"I avoid power struggles",
+
+"I want wealth",
+"I care about status",
+"I sacrifice for success",
+"I want a legacy",
+"I admire powerful people",
+"I avoid unethical shortcuts",
+"I like luxury",
+"I measure success by achievement",
+"I work to rise in rank",
+"I care about reputation",
+
+"I enjoy physical work",
+"I like routines",
+"I value honest work",
+"I am patient",
+"I prefer stability",
+"I can live off land",
+"I take pride in skill",
+"I enjoy repetition",
+"I am dependable",
+"I build things slowly",
+
+"I am curious",
+"I enjoy solving problems",
+"I value knowledge",
+"I like learning",
+"I study often",
+"I question tradition",
+"I think logically",
+"I like innovation",
+"I enjoy philosophy",
+"I experiment often",
+
+"I enjoy creating",
+"I express emotion",
+"I think differently",
+"I appreciate beauty",
+"I like storytelling",
+"I enjoy creative work",
+"I see deeper meaning",
+"I like fantasy",
+"I follow inspiration",
+"I enjoy design",
+
+"I care about others",
+"I sacrifice for loved ones",
+"I value fairness",
+"I avoid hurting people",
+"I feel guilt",
+"I prefer cooperation",
+"I help strangers",
+"I trust people",
+"I forgive easily",
+"I value kindness",
+
+"I have self-control",
+"I resist temptation",
+"I follow rules",
+"I focus long-term",
+"I like order",
+"I control emotions",
+"I stay organized",
+"I finish tasks",
+"I endure hardship",
+"I value discipline",
+
+"I enjoy travel",
+"I seek new experiences",
+"I get bored easily",
+"I explore unknown",
+"I leave comfort zones",
+"I like unpredictability",
+"I embrace cultures",
+"I take uncertain journeys",
+"I enjoy change",
+"I seek discovery",
+
+"I prefer independence",
+"I work alone",
+"I value community",
+"I rely on others",
+"I like teamwork",
+"I decide independently",
+"I enjoy group identity",
+"I trust myself",
+"I follow my own path",
+"I feel connected to others"
+];
+
+// RENDER
+const quiz = document.getElementById("quiz");
+
+questions.forEach((q,i)=>{
+  let div = document.createElement("div");
+  div.className="question";
+  div.innerHTML = `<p>${i+1}. ${q}</p>` +
+    [1,2,3,4,5].map(n =>
+      `<label><input type="radio" name="q${i}" value="${n}" onclick="updateProgress()"> ${n}</label>`
+    ).join(" ");
+  quiz.appendChild(div);
+});
+
+// PROGRESS
+function updateProgress(){
+  let total = questions.length;
+  let answered = document.querySelectorAll("input:checked").length;
+  document.getElementById("bar").style.width = (answered/total*100)+"%";
+}
+
+// CALCULATE
+function calculate(){
+
+let a=[];
+for(let i=0;i<100;i++){
+  let val=document.querySelector(`input[name="q${i}"]:checked`);
+  if(!val) return alert("Answer all questions");
+  a.push(parseInt(val.value));
+}
+
+// TRAITS
+let discipline = a[31]+a[32]+a[36]+a[37]+a[38];
+let leadership = a[10]+a[11]+a[13]+a[17]+a[18];
+let risk = a[0]+a[3]+a[8]+a[9];
+let intellect = a[40]+a[42]+a[47]+a[48];
+let creativity = a[50]+a[52]+a[56]+a[57];
+let empathy = a[60]+a[62]+a[65]+a[66];
+let ambition = a[20]+a[23]+a[28];
+let adventure = a[80]+a[83]+a[88];
+
+// ARCHETYPE
+let archetype, era, role;
+
+if(discipline>18 && leadership>18 && risk<12){
+  archetype="Roman Commander";
+  era="Roman Empire";
+  role="Governor / Legate";
+}
+else if(risk>16 && adventure>15){
+  archetype="Viking Explorer";
+  era="Viking Age";
+  role="Raider Chief";
+}
+else if(discipline>18 && empathy>15){
+  archetype="Samurai";
+  era="Feudal Japan";
+  role="Honor-bound warrior";
+}
+else if(ambition>15 && leadership>16){
+  archetype="Modern CEO";
+  era="Modern Era";
+  role="Corporate leader";
+}
+else if(risk>14 && leadership>14){
+  archetype="Mafia Boss";
+  era="1900s";
+  role="Crime leader";
+}
+else if(intellect>16){
+  archetype="Sci-Fi Officer";
+  era="Future";
+  role="Fleet commander";
+}
+else if(creativity>16){
+  archetype="Fantasy Mage";
+  era="Fantasy";
+  role="Arcane specialist";
+}
+else{
+  archetype="Farmer";
+  era="Ancient";
+  role="Laborer";
+}
+
+// OUTPUT
+let output = `
+🔥 ARCHETYPE: ${archetype}
+
+🕰️ ERA: ${era}
+⚔️ ROLE: ${role}
+
+🧠 TRAITS:
+Discipline: ${discipline}
+Leadership: ${leadership}
+Risk: ${risk}
+Intellect: ${intellect}
+Creativity: ${creativity}
+Empathy: ${empathy}
+
+💼 CAREER:
+Structured leadership role
+
+❤️ RELATIONSHIPS:
+Loyal, selective, stable
+
+🏠 LIFESTYLE:
+Routine-driven, disciplined
+`;
+
+document.getElementById("result").innerText=output;
+}
+
+// COPY
+function copyResult(){
+  navigator.clipboard.writeText(document.getElementById("result").innerText);
+  alert("Copied!");
+}
+
+// IMAGE
+function downloadImage(){
+  let text=document.getElementById("result").innerText;
+  let canvas=document.createElement("canvas");
+  let ctx=canvas.getContext("2d");
+  canvas.width=800; canvas.height=600;
+  ctx.fillStyle="#111"; ctx.fillRect(0,0,800,600);
+  ctx.fillStyle="#fff"; ctx.font="16px Arial";
+
+  text.split("\n").forEach((line,i)=>{
+    ctx.fillText(line,20,30+(i*20));
+  });
+
+  let link=document.createElement("a");
+  link.download="result.png";
+  link.href=canvas.toDataURL();
+  link.click();
+}
+
+</script>
+
+</body>
+</html>
